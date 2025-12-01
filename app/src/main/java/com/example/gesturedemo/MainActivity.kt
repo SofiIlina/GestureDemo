@@ -77,6 +77,7 @@ fun MultiTouchDemo(modifier: Modifier = Modifier) {
     var scale by remember { mutableStateOf(1f) } // Начальный масштаб = 1 (100%)
 
     var angle by remember { mutableStateOf(0f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
 
     // Создаем состояние для обработки мультитач-преобразований
     val state = rememberTransformableState {
@@ -84,6 +85,7 @@ fun MultiTouchDemo(modifier: Modifier = Modifier) {
         // При изменении жеста обновляем общий масштаб
         scale *= scaleChange // Умножаем текущий scale на изменение
         angle += rotationChange
+        offset += offsetChange
     }
 
     Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxSize()) {
@@ -93,7 +95,9 @@ fun MultiTouchDemo(modifier: Modifier = Modifier) {
                 .graphicsLayer(
                     scaleX = scale, // Масштаб по оси X
                     scaleY = scale,  // Масштаб по оси Y
-                    rotationZ = angle
+                    rotationZ = angle, // вращение
+                    translationX = offset.x, // смещение
+                    translationY = offset.y
                 )
                 // Добавляем обработчик мультитач-жестов (зум, вращение, перемещение)
                 .transformable(state = state)
