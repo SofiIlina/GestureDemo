@@ -13,7 +13,9 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,50 +67,35 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainScreen(modifier: Modifier = Modifier) {
-    ScrollModifiers(modifier)
+    MultiTouchDemo(modifier)
 }
 
 @Composable
-fun ScrollModifiers(modifier: Modifier = Modifier) {
+fun MultiTouchDemo(modifier: Modifier = Modifier) {
 
-    // Загружаем изображение из ресурсов (R.drawable.vacation)
-    val image = ImageBitmap.imageResource(id = R.drawable.vacation)
+    // Состояние для хранения текущего масштаба (зума)
+    var scale by remember { mutableStateOf(1f) } // Начальный масштаб = 1 (100%)
 
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center, // Вертикально по центру
-        horizontalAlignment = Alignment.CenterHorizontally // Горизонтально по центру
-    ) {
+    // Создаем состояние для обработки мультитач-преобразований
+    val state = rememberTransformableState {
+            scaleChange, offsetChange, rotationChange ->
+        // При изменении жеста обновляем общий масштаб
+        scale *= scaleChange // Умножаем текущий scale на изменение
+    }
 
-        // Контейнер с двойной прокруткой (горизонтальной и вертикальной)
+    Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxSize()) {
         Box(
-            modifier = modifier
-                .size(150.dp) // Фиксированный размер контейнера 150x150 dp
-                // Вертикальная прокрутка (скролл вверх-вниз)
-                .verticalScroll(rememberScrollState())
-                // Горизонтальная прокрутка (скролл влево-вправо)
-                .horizontalScroll(rememberScrollState()), contentAlignment = Alignment.Center
-        )
-        {
-            // Холст для рисования изображения
-
-            Canvas(
-                modifier = Modifier
-                    // Размер холста больше чем контейнер (360x270 dp)
-                    .size(360.dp, 270.dp)
-            )
-            {
-                // Рисуем изображение на холсте
-                drawImage(
-                    image = image, // Загруженное изображение
-                    // Начальная позиция изображения (левый верхний угол)
-                    topLeft = Offset(
-                        x = 0f, // По горизонтали от левого края
-                        y = 0f  // По вертикали от верхнего края
-                    ),
+            Modifier
+                // Применяем масштаб к графическому слою
+                .graphicsLayer(
+                    scaleX = scale, // Масштаб по оси X
+                    scaleY = scale  // Масштаб по оси Y
                 )
-            }
-        }
+                // Добавляем обработчик мультитач-жестов (зум, вращение, перемещение)
+                .transformable(state = state)
+                .background(Color.Blue)
+                .size(100.dp)
+        )
     }
 }
 
@@ -116,7 +104,7 @@ fun ScrollModifiers(modifier: Modifier = Modifier) {
 fun GreetingPreview() {
     GestureDemoTheme {
 
-
+//        .transformable()  // Для обработки МУЛЬТИТАЧ-жестов: масштабирование, вращение, перемещение
 //        .clickable {}                    // Простой клик (тап) на элементе
 //        .pointerInput(Unit) {}           // Расширенная обработка жестов (пальцы, мышь)
 //        .draggable()                     // Перетаскивание элемента пальцем/мышью
