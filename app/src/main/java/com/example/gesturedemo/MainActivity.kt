@@ -11,6 +11,8 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -54,37 +56,36 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainScreen(modifier: Modifier = Modifier) {
-    PointerInputDrag(modifier)
+    ScrollableModifier(modifier)
 }
 
-
 @Composable
-fun PointerInputDrag(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize()) {
+fun ScrollableModifier(modifier: Modifier = Modifier) {
 
-        // Состояние для смещения по оси X (горизонталь)
-        var xOffset by remember { mutableStateOf(0f) }
-        // Состояние для смещения по оси Y (вертикаль)
-        var yOffset by remember { mutableStateOf(0f) }
+    // Состояние для вертикального смещения красного квадрата
+    var offset by remember { mutableStateOf(0f) }
 
-        // Перетаскиваемый синий квадрат
-        Box(
-            Modifier
-                // Применяем оба смещения к позиции Box (округляем до пикселей)
-                .offset { IntOffset(xOffset.roundToInt(), yOffset.roundToInt()) }
-                .background(Color.Blue)
-                .size(100.dp)
-                // Блок для обработки жестов перетаскивания
-                .pointerInput(Unit) {
-                    // Детектор жестов перетаскивания (drag)
-                    detectDragGestures { _, distance ->
-                        // При перемещении добавляем изменение по X
-                        xOffset += distance.x
-                        // При перемещении добавляем изменение по Y
-                        yOffset += distance.y
-                    }
+    Box(
+        modifier
+            .fillMaxSize()
+            // Делаем контейнер прокручиваемым (scrollable)
+            .scrollable(
+                orientation = Orientation.Vertical, // Только вертикальная прокрутка
+                // Состояние для отслеживания прокрутки с колбэком при скролле
+                state = rememberScrollableState { distance ->
+                    // При прокрутке добавляем дистанцию к общему смещению
+                    offset += distance
+                    // Возвращаем дистанцию обратно (нужно для правильной работы)
+                    distance
                 }
-        )
+            )
+    ) {
+        // Красный квадрат
+        Box(modifier = Modifier
+            .size(90.dp)
+            // Применяем вертикальное смещение к позиции квадрата
+            .offset { IntOffset(0, offset.roundToInt()) }
+            .background(Color.Red))
     }
 }
 
