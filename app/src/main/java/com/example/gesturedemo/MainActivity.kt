@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -53,49 +54,37 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainScreen(modifier: Modifier = Modifier) {
-    TapPressDemo(modifier)
+    PointerInputDrag(modifier)
 }
 
 
 @Composable
-fun TapPressDemo(modifier: Modifier = Modifier) {
+fun PointerInputDrag(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize()) {
 
-    // Создаем состояние для текста, который будем менять при жестах
-    var textState by remember {mutableStateOf("Waiting ....")}
+        // Состояние для смещения по оси X (горизонталь)
+        var xOffset by remember { mutableStateOf(0f) }
+        // Состояние для смещения по оси Y (вертикаль)
+        var yOffset by remember { mutableStateOf(0f) }
 
-    // Функция-обработчик для обновления текста в зависимости от типа жеста
-    val tapHandler = { status : String ->
-        textState = status
-    }
-
-    // Основной контейнер - колонка с центрированием по горизонтали
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.fillMaxSize()
-    ) {
-        // Синий Box, который реагирует на различные жесты
+        // Перетаскиваемый синий квадрат
         Box(
             Modifier
-                .padding(10.dp)
+                // Применяем оба смещения к позиции Box (округляем до пикселей)
+                .offset { IntOffset(xOffset.roundToInt(), yOffset.roundToInt()) }
                 .background(Color.Blue)
                 .size(100.dp)
-                // Блок для обработки жестов (Unit - ключ для запоминания)
+                // Блок для обработки жестов перетаскивания
                 .pointerInput(Unit) {
-                    // Детектор жестов касания
-                    detectTapGestures(
-                        // Срабатывает при НАЖАТИИ (палец коснулся экрана)
-                        onPress = { tapHandler("onPress Detected") },
-                        // Срабатывает при ДВОЙНОМ КЛИКЕ
-                        onDoubleTap = { tapHandler("onDoubleTap Detected") },
-                        // Срабатывает при ДОЛГОМ НАЖАТИИ
-                        onLongPress = { tapHandler("onLongPress Detected") },
-                        // Срабатывает при ОДИНОЧНОМ КЛИКЕ (тапе)
-                        onTap = { tapHandler("onTap Detected") }
-                    )
+                    // Детектор жестов перетаскивания (drag)
+                    detectDragGestures { _, distance ->
+                        // При перемещении добавляем изменение по X
+                        xOffset += distance.x
+                        // При перемещении добавляем изменение по Y
+                        yOffset += distance.y
+                    }
                 }
         )
-        Spacer(Modifier.height(10.dp))
-        Text(textState)
     }
 }
 
@@ -103,6 +92,12 @@ fun TapPressDemo(modifier: Modifier = Modifier) {
 @Composable
 fun GreetingPreview() {
     GestureDemoTheme {
+
+
+//        .clickable {}                    // Простой клик (тап) на элементе
+//        .pointerInput(Unit) {}           // Расширенная обработка жестов (пальцы, мышь)
+//        .draggable()                     // Перетаскивание элемента пальцем/мышью
+//        .offset { IntOffset(xOffset.roundToInt(), 0) }  // Смещение элемента на заданные пиксели
         MainScreen()
     }
 }
